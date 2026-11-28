@@ -51,6 +51,9 @@ private struct KidPadRootView: View {
 struct KidPadApp: App {
     init() {
         KidPixFontRegistrar.registerBundledFont()
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        TVAudioKeepAlive.start()
+        #endif
         if CommandLine.arguments.contains("--ui-test") || CommandLine.arguments.contains("--ui-test-mode") {
             UserDefaults.standard.set(true, forKey: "KidPad.soundEnabled")
         }
