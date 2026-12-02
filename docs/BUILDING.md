@@ -103,3 +103,20 @@ membership or adding images, audio, fonts, or third-party code.
 
 See [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) before changing repository
 visibility, tagging a release, or hosting an unsigned IPA.
+
+## Mac Catalyst
+
+For Mac, select **My Mac (Mac Catalyst)** and build `ReleasePublic`. A raw iOS `.app` cannot be copied into `/Applications`; Mac Catalyst produces the correct macOS executable format.
+
+## Project map
+
+- [`Sources/`](../Sources/) contains the native app, canvas, input, documents, audio, and Classic Pack installer.
+- [`Tests/`](../Tests/) and [`UITests/`](../UITests/) contain automated coverage.
+- [`docs/BUILDING.md`](BUILDING.md) (this guide) is the reproducible build and validation guide.
+- [`docs/HISTORICAL_PROVENANCE.md`](HISTORICAL_PROVENANCE.md) records the original-to-JSKidPix-to-KidPad lineage, archival evidence, and known unknowns.
+- [`docs/PARITY_MATRIX.md`](PARITY_MATRIX.md) records tool-by-tool behavior status.
+- [`docs/RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) separates source, unsigned IPA, and marketplace release gates.
+- [`CHANGELOG.md`](../CHANGELOG.md) records public release notes.
+- [`CONTRIBUTING.md`](../CONTRIBUTING.md) explains the contribution workflow.
+- [`SECURITY.md`](../SECURITY.md) explains private vulnerability reporting.
+- [`RIGHTS_AND_LICENSES.md`](../RIGHTS_AND_LICENSES.md) defines the source and asset boundary.
