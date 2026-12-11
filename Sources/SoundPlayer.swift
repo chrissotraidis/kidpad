@@ -1,4 +1,48 @@
 import AVFoundation
+#if os(iOS) && !targetEnvironment(macCatalyst)
+import UIKit
+
+/// Some TVs blank the picture for a moment whenever HDMI audio starts or
+/// stops. KidPad plays a short sound on almost every tap, so while the sound
+/// goes to a TV (HDMI or AirPlay) keep the audio output running silently
+/// between sounds. On the iPad's own speakers nothing changes.
+@MainActor
+enum TVAudioKeepAlive {
+    private static let engine = AVAudioEngine()
+    private static var observers: [NSObjectProtocol] = []
+
+    static func start() {
+        guard observers.isEmpty else { return }
+        let center = NotificationCenter.default
+        let names: [Notification.Name] = [
+            AVAudioSession.routeChangeNotification,
+            .AVAudioEngineConfigurationChange,
+            UIApplication.didBecomeActiveNotification,
+            UIApplication.didEnterBackgroundNotification,
+        ]
+        observers = names.map { name in
+            center.addObserver(forName: name, object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated { update() }
+            }
+        }
+        update()
+    }
+
+    static func update() {
+        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
+        let onTV = outputs.contains { $0.portType == .HDMI || $0.portType == .airPlay }
+        let inFront = UIApplication.shared.applicationState != .background
+        if onTV && inFront && SoundPlayer.isEnabled {
+            guard !engine.isRunning else { return }
+            _ = engine.mainMixerNode
+            engine.prepare()
+            try? engine.start()
+        } else if engine.isRunning {
+            engine.stop()
+        }
+    }
+}
+#endif
 
 @MainActor
 enum SoundPlayer {
@@ -23,6 +67,9 @@ enum SoundPlayer {
             players.removeAll()
             playbackOrder.removeAll()
         }
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        TVAudioKeepAlive.update()
+        #endif
     }
     static func toggle() { setEnabled(!isEnabled) }
     static func setBrushVariant(_ variant: Int) { brushVariant = max(0, min(variant, RasterDocument.wackyBrushes.count - 1)) }
